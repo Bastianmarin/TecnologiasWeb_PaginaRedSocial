@@ -47,6 +47,7 @@ function Mural({ usuario, alExpirarSesion }) {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   const [copiado, setCopiado] = useState(false)
+  const [modalGuiaAbierto, setModalGuiaAbierto] = useState(false)
 
   useEffect(() => {
     let activa = true
@@ -78,6 +79,25 @@ function Mural({ usuario, alExpirarSesion }) {
       activa = false
     }
   }, [id, alExpirarSesion])
+
+  useEffect(() => {
+    if (!muro || !usuario?.id) return
+
+    const clave = `guia-mural-privado-vista:${usuario.id}:${muro.id}`
+    if (localStorage.getItem(clave) !== 'true') {
+      setModalGuiaAbierto(true)
+    }
+  }, [muro, usuario?.id])
+
+  function cerrarGuia() {
+    if (usuario?.id && muro?.id) {
+      localStorage.setItem(
+        `guia-mural-privado-vista:${usuario.id}:${muro.id}`,
+        'true',
+      )
+    }
+    setModalGuiaAbierto(false)
+  }
 
   const miembros = muro?.members || []
 
@@ -408,6 +428,101 @@ function Mural({ usuario, alExpirarSesion }) {
             muro={muro}
           />
         </>
+      )}
+
+      {modalGuiaAbierto && muro && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-neutral-950/50 p-4 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) cerrarGuia()
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="guia-mural-privado-titulo"
+            className="my-auto w-full max-w-2xl rounded-3xl border border-neutral-200 bg-white p-6 shadow-2xl sm:p-8"
+          >
+            <div className="text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-cft-durazno/40 text-cft-naranja">
+                <svg
+                  className="h-7 w-7"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.8}
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"
+                  />
+                </svg>
+              </div>
+              <p className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-cft-naranja">
+                Guía del mural privado
+              </p>
+              <h2
+                id="guia-mural-privado-titulo"
+                className="mt-1 text-2xl font-bold tracking-tight text-cft-carbon"
+              >
+                Colabora solo con los miembros
+              </h2>
+              <p className="mt-2 text-sm text-neutral-500">
+                En este muro puedes estudiar y compartir con las personas que se unieron.
+              </p>
+            </div>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+                <p className="text-sm font-semibold text-cft-carbon">Publicar</p>
+                <p className="mt-1 text-xs leading-5 text-neutral-500">
+                  Crea publicaciones con título y contenido para los miembros.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+                <p className="text-sm font-semibold text-cft-carbon">Comentar</p>
+                <p className="mt-1 text-xs leading-5 text-neutral-500">
+                  Responde publicaciones y abre conversaciones dentro del muro.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+                <p className="text-sm font-semibold text-cft-carbon">Reaccionar</p>
+                <p className="mt-1 text-xs leading-5 text-neutral-500">
+                  Usa las reacciones en publicaciones y comentarios.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+                <p className="text-sm font-semibold text-cft-carbon">Ver miembros</p>
+                <p className="mt-1 text-xs leading-5 text-neutral-500">
+                  Consulta quién creó el muro y quiénes forman parte.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+                <p className="text-sm font-semibold text-cft-carbon">Invitar compañeros</p>
+                <p className="mt-1 text-xs leading-5 text-neutral-500">
+                  Copia el código de invitación y compártelo con tu clase.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+                <p className="text-sm font-semibold text-cft-carbon">Seguir al día</p>
+                <p className="mt-1 text-xs leading-5 text-neutral-500">
+                  Las publicaciones y comentarios se actualizan en tiempo real.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={cerrarGuia}
+              autoFocus
+              className="mt-6 w-full rounded-full bg-gradient-to-r from-cft-naranja to-cft-coral px-5 py-3 text-sm font-semibold text-white shadow-md shadow-cft-naranja/20 transition-opacity hover:opacity-90"
+            >
+              Entendido
+            </button>
+          </div>
+        </div>
       )}
     </div>
   )

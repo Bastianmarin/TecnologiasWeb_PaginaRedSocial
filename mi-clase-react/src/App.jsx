@@ -36,9 +36,15 @@ function App() {
     return () => desconectarStream()
   }, [usuario])
 
-  function entrar(datos) {
+  function entrar(datos, esCuentaNueva = false) {
     localStorage.setItem('token', datos.token)
     localStorage.setItem('user', JSON.stringify(datos.user))
+    if (esCuentaNueva) {
+      localStorage.setItem(
+        `bienvenida-pendiente:${datos.user.id}`,
+        'true',
+      )
+    }
     setUsuario(datos.user)
   }
 

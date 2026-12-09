@@ -135,6 +135,7 @@ function Publicaciones({ usuario, alExpirarSesion, muro, misPublicaciones }) {
   const [error, setError] = useState('')
   const [intento, setIntento] = useState(0)
   const [modalAbierto, setModalAbierto] = useState(false)
+  const [modalBienvenidaAbierto, setModalBienvenidaAbierto] = useState(false)
   const [titulo, setTitulo] = useState('')
   const [contenido, setContenido] = useState('')
   const [publicando, setPublicando] = useState(false)
@@ -161,6 +162,16 @@ function Publicaciones({ usuario, alExpirarSesion, muro, misPublicaciones }) {
   // tick que fuerza re-render cada 60s para mantener al día
   // los textos "hace X minutos/horas" de posts y comentarios
   const [, setTick] = useState(0)
+
+  useEffect(() => {
+    if (muro || misPublicaciones || !usuario?.id) return
+
+    const vistaGuardada =
+      localStorage.getItem(`bienvenida-vista:${usuario.id}`) === 'true'
+    const pendiente =
+      localStorage.getItem(`bienvenida-pendiente:${usuario.id}`) === 'true'
+    if (pendiente && !vistaGuardada) setModalBienvenidaAbierto(true)
+  }, [usuario?.id, muro, misPublicaciones])
 
   // canal de tiempo real: cada evento actualiza el feed sin polling.
   // el canal depende del contexto: global (incluye "mis publicaciones",
@@ -616,6 +627,13 @@ function Publicaciones({ usuario, alExpirarSesion, muro, misPublicaciones }) {
 
   function cerrarModal() {
     if (!publicando) setModalAbierto(false)
+  }
+
+  function cerrarBienvenida() {
+    if (!usuario?.id) return
+    localStorage.setItem(`bienvenida-vista:${usuario.id}`, 'true')
+    localStorage.removeItem(`bienvenida-pendiente:${usuario.id}`)
+    setModalBienvenidaAbierto(false)
   }
 
   async function enviarPublicacion(e) {
@@ -1134,6 +1152,94 @@ function Publicaciones({ usuario, alExpirarSesion, muro, misPublicaciones }) {
               Ya viste todas las publicaciones
             </p>
           )}
+        </div>
+      )}
+
+      {modalBienvenidaAbierto && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-neutral-950/50 p-4 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) cerrarBienvenida()
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="bienvenida-titulo"
+            className="my-auto w-full max-w-lg rounded-3xl border border-neutral-200 bg-white p-6 shadow-2xl sm:p-8"
+          >
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-cft-durazno/40 text-cft-naranja">
+              <svg
+                className="h-7 w-7"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.8}
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"
+                />
+              </svg>
+            </div>
+
+            <div className="mt-4 text-center">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cft-naranja">
+                Bienvenido/a a MiCompañero
+              </p>
+              <h2
+                id="bienvenida-titulo"
+                className="mt-1 text-2xl font-bold tracking-tight text-cft-carbon"
+              >
+                Tu comunidad de estudio
+              </h2>
+              <p className="mt-3 text-sm leading-6 text-neutral-600">
+                MiCompañero es una plataforma del CFT para compartir ideas,
+                dudas, apuntes y recursos con tus compañeros.
+              </p>
+            </div>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl bg-neutral-50 p-4 text-center">
+                <p className="text-xl">💬</p>
+                <p className="mt-2 text-sm font-semibold text-cft-carbon">
+                  Pregunta
+                </p>
+                <p className="mt-1 text-xs text-neutral-500">
+                  Publica dudas y recibe apoyo.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-neutral-50 p-4 text-center">
+                <p className="text-xl">📚</p>
+                <p className="mt-2 text-sm font-semibold text-cft-carbon">
+                  Comparte
+                </p>
+                <p className="mt-1 text-xs text-neutral-500">
+                  Intercambia apuntes y recursos.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-neutral-50 p-4 text-center">
+                <p className="text-xl">🤝</p>
+                <p className="mt-2 text-sm font-semibold text-cft-carbon">
+                  Conecta
+                </p>
+                <p className="mt-1 text-xs text-neutral-500">
+                  Únete a muros privados de estudio.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={cerrarBienvenida}
+              autoFocus
+              className="mt-6 w-full rounded-full bg-gradient-to-r from-cft-naranja to-cft-coral px-5 py-3 text-sm font-semibold text-white shadow-md shadow-cft-naranja/20 transition-opacity hover:opacity-90"
+            >
+              Comenzar a explorar
+            </button>
+          </div>
         </div>
       )}
 
